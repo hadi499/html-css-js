@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hover Mama - Hasil gTTS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+    }
+
+    .mama {
+      color: #0b63d6;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .mama:hover {
+      background: rgba(11, 99, 214, 0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <p>Arahkan kursor ke kata ini: <span class="mama">mama</span></p>
+
+  <audio id="suaraMama" src="mama.mp3" preload="auto"></audio>
+
+  <script>
+    const mamaElement = document.querySelector('.mama');
+    const suaraMama = document.getElementById('suaraMama');
+
+    mamaElement.addEventListener('mouseenter', () => {
+      suaraMama.currentTime = 0;
+      suaraMama.play();
+    });
+  </script>
+
+</body>
+
+</html>

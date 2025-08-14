@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar System Simulation</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    #solar-system {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .sun {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle at 30% 30%, #fff, #ffd700, #ff8c00, #ff4500);
+      border-radius: 50%;
+      box-shadow: 0 0 50px #ff8c00, 0 0 100px #ff4500;
+      z-index: 10;
+    }
+
+    .orbit {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transform-origin: center;
+      pointer-events: none;
+      /* <-- ini supaya orbit tidak menghalangi hover */
+    }
+
+    .planet {
+      position: absolute;
+      border-radius: 50%;
+      transform-origin: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      z-index: 5;
+      /* <-- ini supaya planet di atas orbit */
+    }
+
+    .planet:hover {
+      transform: scale(1.2);
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      margin: 0 5px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .title {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      color: #ff8c00;
+      text-shadow: 0 0 10px #ff4500;
+    }
+
+    .planet-info {
+      position: absolute;
+      top: 60px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 16px;
+      color: #aaa;
+    }
+
+    .info-box {
+      display: none;
+      position: absolute;
+      top: 100px;
+      right: 0px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      padding: 10px 20px;
+      border-radius: 5px;
+      max-width: 300px;
+      border: 1px solid #5b5ddf;
+      box-shadow: 0 0 10px rgba(91, 93, 223, 0.5);
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="title">Solar System Simulation</div>
+  <div class="planet-info">Hover over any planet for information</div>
+  <div class="info-box" id="info-box"></div>
+
+  <div id="solar-system">
+    <div class="sun"></div>
+    <!-- Orbits and planets will be added by JavaScript -->
+  </div>
+
+  <div class="controls">
+    <button id="pause-btn">Pause</button>
+    <button id="speed-up">Speed Up</button>
+    <button id="slow-down">Slow Down</button>
+    <button id="reset-speed">Reset Speed</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const solarSystem = document.getElementById('solar-system');
+      const infoBox = document.getElementById('info-box');
+
+      // Planet data: name, radius, orbit radius, orbit time (in seconds), color, info
+      const planets = [
+        {
+          name: "Mercury",
+          radius: 8,
+          orbitRadius: 100,
+          orbitTime: 4,
+          color: "#b5b5b5",
+          info: "Mercury is the smallest planet in our solar system and closest to the Sun. It's only slightly larger than Earth's Moon."
+        },
+        {
+          name: "Venus",
+          radius: 12,
+          orbitRadius: 140,
+          orbitTime: 10,
+          color: "#e6c229",
+          info: "Venus is the second planet from the Sun and Earth's closest planetary neighbor. It's the hottest planet in our solar system."
+        },
+        {
+          name: "Earth",
+          radius: 13,
+          orbitRadius: 190,
+          orbitTime: 16,
+          color: "#6b93d6",
+          info: "Earth is our home planet and the only known place in the universe confirmed to host life. It's the third planet from the Sun."
+        },
+        {
+          name: "Mars",
+          radius: 10,
+          orbitRadius: 240,
+          orbitTime: 30,
+          color: "#c1440e",
+          info: "Mars is the fourth planet from the Sun - a dusty, cold desert world with a very thin atmosphere."
+        },
+        {
+          name: "Jupiter",
+          radius: 28,
+          orbitRadius: 320,
+          orbitTime: 190,
+          color: "#c88b3a",
+          info: "Jupiter is the largest planet in our solar system - more than twice as massive as all other planets combined."
+        },
+        {
+          name: "Saturn",
+          radius: 24,
+          orbitRadius: 400,
+          orbitTime: 470,
+          color: "#e4d191",
+          info: "Saturn is the sixth planet from the Sun and the second-largest in our solar system, famous for its rings."
+        },
+        {
+          name: "Uranus",
+          radius: 20,
+          orbitRadius: 480,
+          orbitTime: 1400,
+          color: "#d1e7e7",
+          info: "Uranus is the seventh planet from the Sun and has the third-largest diameter in our solar system."
+        },
+        {
+          name: "Neptune",
+          radius: 19,
+          orbitRadius: 550,
+          orbitTime: 2900,
+          color: "#5b5ddf",
+          info: "Neptune is the eighth and most distant planet from the Sun. It's the windiest planet with the strongest winds in the solar system."
+        }
+      ];
+
+      let speedMultiplier = 1;
+      let isPaused = false;
+      let animationId;
+
+      // Create orbits and planets
+      planets.forEach((planet) => {
+        // Create orbit path
+        const orbit = document.createElement('div');
+        orbit.className = 'orbit';
+        orbit.style.width = `${planet.orbitRadius * 2}px`;
+        orbit.style.height = `${planet.orbitRadius * 2}px`;
+        solarSystem.appendChild(orbit);
+
+        // Create planet
+        const planetElement = document.createElement('div');
+        planetElement.className = 'planet';
+        planetElement.style.width = `${planet.radius}px`;
+        planetElement.style.height = `${planet.radius}px`;
+        planetElement.style.backgroundColor = planet.color;
+        planetElement.style.left = `${planet.orbitRadius - planet.radius / 2}px`;
+        planetElement.style.top = `${-planet.radius / 2}px`;
+
+        // Add hover effect for all planets
+        planetElement.addEventListener('mouseover', () => {
+          infoBox.textContent = `${planet.name}: ${planet.info}`;
+          infoBox.style.display = 'block';
+          infoBox.style.borderColor = planet.color;
+          infoBox.style.boxShadow = `0 0 10px ${planet.color}80`;
+        });
+
+        planetElement.addEventListener('mouseout', () => {
+          infoBox.style.display = 'none';
+        });
+
+        solarSystem.appendChild(planetElement);
+
+        // Store reference to planet element
+        planet.element = planetElement;
+      });
+
+      // Animation function
+      function animate(time) {
+        if (!isPaused) {
+          planets.forEach(planet => {
+            const angle = (time / (planet.orbitTime * 1000)) * 2 * Math.PI * speedMultiplier;
+            const x = planet.orbitRadius * Math.cos(angle) + (solarSystem.offsetWidth / 2) - (planet.radius / 2);
+            const y = planet.orbitRadius * Math.sin(angle) + (solarSystem.offsetHeight / 2) - (planet.radius / 2);
+
+            planet.element.style.left = `${x}px`;
+            planet.element.style.top = `${y}px`;
+          });
+        }
+
+        animationId = requestAnimationFrame(animate);
+      }
+
+      // Start animation
+      animate(0);
+
+      // Control buttons
+      document.getElementById('pause-btn').addEventListener('click', function () {
+        isPaused = !isPaused;
+        this.textContent = isPaused ? 'Resume' : 'Pause';
+      });
+
+      document.getElementById('speed-up').addEventListener('click', function () {
+        speedMultiplier *= 1.5;
+      });
+
+      document.getElementById('slow-down').addEventListener('click', function () {
+        speedMultiplier /= 1.5;
+      });
+
+      document.getElementById('reset-speed').addEventListener('click', function () {
+        speedMultiplier = 1;
+      });
+
+      // Clean up animation on page unload
+      window.addEventListener('beforeunload', function () {
+        cancelAnimationFrame(animationId);
+      });
+    });
+  </script>
+</body>
+
+</html>
