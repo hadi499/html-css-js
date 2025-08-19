@@ -4,41 +4,144 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hover Mama - Hasil gTTS</title>
+  <title>Text dengan Tombol Suara + Animasi</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      padding: 40px;
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: left;
     }
 
-    .mama {
-      color: #0b63d6;
+    .pair {
+      max-width: 600px;
+      margin-bottom: 20px;
+    }
+
+    .english {
       font-weight: bold;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: background 0.2s;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .mama:hover {
-      background: rgba(11, 99, 214, 0.1);
+    .translation {
+      color: #555;
+      font-style: italic;
+      margin: 4px 0 0 0;
+    }
+
+    .sound-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b63d6;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:hover {
+      background: #084a9e;
+      transform: scale(1.1);
+    }
+
+    .sound-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+    }
+
+    /* Animasi saat audio diputar */
+    .sound-btn.playing {
+      background: #f39c12;
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.2);
+      }
+
+      100% {
+        transform: scale(1);
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <p>Arahkan kursor ke kata ini: <span class="mama">mama</span></p>
+  <!-- Pasangan kalimat 1 -->
+  <div class="pair">
+    <p class="english">
+      Once upon a time there was an old mother pig who had three little pigs and not enough food to feed them.
+      <button class="sound-btn" data-audio="1.mp3" title="Putar suara 1">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03z" />
+        </svg>
+      </button>
+    </p>
+    <p class="translation">
+      Dahulu kala ada seekor induk babi tua yang memiliki tiga anak babi kecil, tetapi ia tidak memiliki cukup makanan
+      untuk memberi makan mereka.
+    </p>
+  </div>
 
-  <audio id="suaraMama" src="mama.mp3" preload="auto"></audio>
+  <!-- Pasangan kalimat 2 -->
+  <div class="pair">
+    <p class="english">
+      So when they were old enough, she sent them out into the world to seek their fortunes.
+      <button class="sound-btn" data-audio="2.mp3" title="Putar suara 2">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03z" />
+        </svg>
+      </button>
+    </p>
+    <p class="translation">
+      Maka ketika mereka cukup besar, ia mengirim mereka keluar ke dunia untuk mencari peruntungan mereka.
+    </p>
+  </div>
+
+  <!-- Audio player (satu saja, dipakai bergantian) -->
+  <audio id="player" preload="auto"></audio>
 
   <script>
-    const mamaElement = document.querySelector('.mama');
-    const suaraMama = document.getElementById('suaraMama');
+    const player = document.getElementById('player');
+    const buttons = document.querySelectorAll('.sound-btn');
 
-    mamaElement.addEventListener('mouseenter', () => {
-      suaraMama.currentTime = 0;
-      suaraMama.play();
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // reset semua tombol
+        buttons.forEach(b => b.classList.remove('playing'));
+
+        // pasang audio baru
+        const audioSrc = btn.getAttribute('data-audio');
+        player.src = audioSrc;
+        player.currentTime = 0;
+        player.play();
+
+        // beri animasi ke tombol aktif
+        btn.classList.add('playing');
+
+        // hapus animasi setelah audio selesai
+        player.onended = () => {
+          btn.classList.remove('playing');
+        };
+      });
     });
   </script>
 
