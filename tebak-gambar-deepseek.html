@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Tebak Gambar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1223;
+      --card: #171a2e;
+      --text: #e8ecff;
+      --muted: #9aa3c7;
+      --accent: #7c7cff;
+      --accent-2: #30e7a2;
+      --danger: #ff6b6b;
+      --warning: #ffd166;
+      --shadow: 0 15px 40px rgba(0, 0, 0, .35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 800px at 10% 10%, #1a1f3d 0%, #0f1223 50%, #0b0e1a 100%);
+      color: var(--text);
+      font-family: Poppins, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      display: grid;
+      gap: 18px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: .5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0e1a;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      font-size: clamp(22px, 3vw, 32px);
+      margin: 0;
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #1f2343;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: .9;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .00)), var(--card);
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1.3fr .9fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .image-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: calc(var(--radius) + 4px);
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      display: block;
+      filter: blur(var(--blur, 16px)) saturate(1.1) contrast(1.05);
+      transform: scale(1.03);
+      transition: filter .4s ease;
+      background: #0b0e1a;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .0) 30%, rgba(0, 0, 0, .35));
+      pointer-events: none;
+    }
+
+    .timer-bar {
+      height: 8px;
+      background: #262a4f;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--warning));
+      transform-origin: left;
+    }
+
+    .hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .hint {
+      background: #1f2343;
+      border: 1px dashed rgba(255, 255, 255, .12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    .hint.revealed {
+      border-style: solid;
+      opacity: 1;
+      background: rgba(124, 124, 255, .1);
+    }
+
+    .panel {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: #0f142a;
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02);
+    }
+
+    button {
+      border: 0;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .06s ease, opacity .2s ease, box-shadow .2s;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9a9aff);
+      color: #0f1223;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-ghost {
+      background: #1c2144;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff8f8f, var(--danger));
+      color: #0b0e1a;
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-weight: 600;
+    }
+
+    .correct {
+      color: var(--accent-2);
+    }
+
+    .wrong {
+      color: var(--danger);
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 160px;
+      background: #121736;
+      border: 1px solid rgba(255, 255, 255, .06);
+      padding: 14px;
+      border-radius: 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .stat .label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stat .value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px 8px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #1a1f3c;
+      border-radius: 999px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .progress .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .4s ease;
+    }
+
+    .shake {
+      animation: shake .35s linear;
+    }
+
+    @keyframes shake {
+      10% {
+        transform: translateX(-2px);
+      }
+
+      20% {
+        transform: translateX(3px);
+      }
+
+      30% {
+        transform: translateX(-4px);
+      }
+
+      40% {
+        transform: translateX(3px);
+      }
+
+      50% {
+        transform: translateX(-2px);
+      }
+
+      60% {
+        transform: translateX(2px);
+      }
+
+      70% {
+        transform: translateX(-2px);
+      }
+
+      80% {
+        transform: translateX(2px);
+      }
+
+      90% {
+        transform: translateX(-1px);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    .center {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">TG</div>
+        <div>
+          <h1>Quiz Tebak Gambar</h1>
+          <div class="meta">
+            <span class="pill" id="round-pill">Ronde 1</span>
+            <span class="pill" id="difficulty-pill">Mode: Normal</span>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Skor</div>
+          <div class="value" id="score">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Benar</div>
+          <div class="value" id="correct">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Sisa Waktu</div>
+          <div class="value" id="time-left">25s</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="arena">
+      <!-- LEFT: Image + Hints -->
+      <section class="card">
+        <div class="image-wrap">
+          <img id="photo" alt="Gambar tebakan" src="" />
+          <div class="overlay"></div>
+        </div>
+        <div class="panel">
+          <div class="timer-bar" aria-hidden="true">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+          <div class="hints" id="hints"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Controls -->
+      <section class="card panel">
+        <div class="input-row">
+          <input id="answer" type="text" placeholder="Tebakanmu di sini… (tekan Enter)" autocomplete="off" />
+          <button class="btn-primary" id="submit">Jawab</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="footer">
+          <div class="progress">
+            <div class="fill" id="progress-fill"></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-ghost" id="hint-btn" title="Buka petunjuk (–10 poin)">Petunjuk</button>
+            <button class="btn-danger" id="skip">Lewati</button>
+          </div>
+        </div>
+        <div class="center" style="opacity:.8; font-size:12px;">Tip: Semakin cepat menjawab & semakin sedikit petunjuk,
+          skor makin tinggi!</div>
+      </section>
+    </div>
+  </div>
+  <script>
+    // ====== Data Quiz ======
+    const QUIZ = [
+      { img: 'images/cat.jpg', answers: ['kucing', 'cat'], hints: ['Hewan peliharaan populer', 'Mengatakan “meong”', 'Suka tidur di tempat hangat'] },
+      { img: 'images/eiffel.jpg', answers: ['menara eiffel', 'eiffel', 'eiffel tower', 'paris'], hints: ['Landmark terkenal dunia', 'Terletak di Eropa', 'Kota cinta'] },
+      { img: 'images/pizza.jpg', answers: ['pizza', 'piza'], hints: ['Makanan asal Italia', 'Biasanya berbentuk bulat', 'Keju meleleh di atasnya'] },
+      { img: 'images/bike.jpg', answers: ['sepeda', 'bicycle', 'bike'], hints: ['Alat transportasi', 'Digerakkan dengan pedal', 'Punya dua roda'] },
+      { img: 'images/pineaple.jpg', answers: ['nanas', 'pineapple'], hints: ['Buah tropis', 'Kulitnya berduri', 'Sering dipakai di rujak'] },
+      { img: 'images/basket.jpg', answers: ['bola basket', 'basket', 'basketball'], hints: ['Olahraga', 'Dipantulkan', 'Dimasukkan ke ring'] }
+    ];
+
+    // ====== Utility ======
+    const shuffle = arr => arr.sort(() => Math.random() - 0.5);
+    const normalize = str => (str || '').toString().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, '')
+      .replace(/\s+/g, ' ').trim();
+
+    // ====== State ======
+    let order = [];
+    let index = 0;
+    let score = 0;
+    let correct = 0;
+    let timeLeft = 0;
+    let timer = null;
+    let revealed = 0;
+    let totalHints = 0;
+    let MODE_HARD = false;
+
+    let $photo = $('#photo');
+    let $hints = $('#hints');
+    let $answer = $('#answer');
+    let $feedback = $('#feedback');
+    const $score = $('#score');
+    const $correct = $('#correct');
+    const $timeLeft = $('#time-left');
+    let $timerFill = $('#timer-fill');
+    let $progressFill = $('#progress-fill');
+
+    function setBlur(px) { $photo.css('--blur', px + 'px'); }
+
+    function loadRound() {
+      console.log("Loading round", index);
+      if (index >= order.length) {
+        console.log("Ending game");
+        return endGame();
+      }
+
+      const q = QUIZ[order[index]];
+      console.log("Current question:", q);
+
+      const START_TIME = MODE_HARD ? 18 : 25;
+      const BLUR_START = MODE_HARD ? 22 : 18;
+      const BLUR_SPEED = MODE_HARD ? 0.55 : 0.8;
+
+      timeLeft = START_TIME;
+      revealed = 0;
+      totalHints = q.hints.length;
+
+      setBlur(BLUR_START);
+      $timerFill.css({ transform: 'scaleX(1)' });
+      $timeLeft.text(timeLeft + 's');
+      $feedback.removeClass('correct wrong').text('');
+      $answer.val('').focus();
+      $('#round-pill').text(`Ronde ${index + 1} / ${QUIZ.length}`);
+      $progressFill.css('width', ((index) / QUIZ.length * 100).toFixed(1) + '%');
+
+      // Preload image
+      const img = new Image();
+      img.onload = function () {
+        $photo.attr('src', q.img);
+      };
+      img.onerror = function () {
+        console.error("Failed to load image:", q.img);
+        $photo.attr('src', '');
+        $photo.css({ 'background': '#1a1f3d', 'display': 'flex', 'align-items': 'center', 'justify-content': 'center' });
+        $photo.html('<div>Gagal memuat gambar</div>');
+      };
+      img.src = q.img;
+
+      $hints.empty();
+      q.hints.forEach((h, i) => {
+        const el = $(`<span class="hint" data-i="${i}">Petunjuk ${i + 1}</span>`);
+        $hints.append(el);
+      });
+
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        if (timeLeft < 0) {
+          timeLeft = 0;
+        }
+
+        $timeLeft.text(timeLeft + 's');
+        $timerFill.css({ transform: `scaleX(${Math.max(timeLeft / START_TIME, 0)})` });
+
+        if (((START_TIME - timeLeft) % 7 === 0) && revealed < totalHints && timeLeft !== START_TIME) {
+          revealHint();
+        }
+
+        const blurNow = BLUR_START - Math.min(16, (START_TIME - timeLeft) * BLUR_SPEED);
+        setBlur(blurNow);
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          failRound();
+        }
+      }, 1000);
+    }
+
+    function revealHint() {
+      const q = QUIZ[order[index]];
+      if (revealed >= totalHints) return;
+      const $target = $hints.find(`.hint:eq(${revealed})`);
+      $target.text(q.hints[revealed]).addClass('revealed');
+      revealed++;
+    }
+
+    function checkAnswer() {
+      const q = QUIZ[order[index]];
+      const user = normalize($answer.val());
+      const ok = q.answers.map(normalize).some(a => user === a || (user.length > 2 && a.includes(user)));
+
+      if (ok) {
+        clearInterval(timer);
+        const base = 100;
+        const hintPenalty = revealed * 10;
+        const timeBonus = Math.round(timeLeft * 2);
+        const earned = Math.max(20, base - hintPenalty + timeBonus);
+        score += earned;
+        correct += 1;
+
+        $score.text(score);
+        $correct.text(correct);
+        $feedback.removeClass('wrong').addClass('correct').text(`Benar! +${earned} poin`);
+        setBlur(0);
+
+        nextRoundSoon();
+      } else {
+        $feedback.removeClass('correct').addClass('wrong').text('Belum tepat, coba lagi!');
+        $answer.addClass('shake');
+        setTimeout(() => $answer.removeClass('shake'), 400);
+      }
+    }
+
+    function failRound() {
+      const q = QUIZ[order[index]];
+      $feedback.removeClass('correct').addClass('wrong').html(`Waktu habis! Jawaban: <u>${q.answers[0]}</u>`);
+      nextRoundSoon();
+    }
+
+    function nextRoundSoon() {
+      $progressFill.css('width', (((index + 1)) / QUIZ.length * 100).toFixed(1) + '%');
+      setTimeout(() => {
+        index++;
+        loadRound();
+      }, 1100);
+    }
+
+    function endGame() {
+      console.log("Game ended");
+      if (timer) clearInterval(timer);
+
+      const total = QUIZ.length;
+      const rate = Math.round((correct / total) * 100);
+
+      $('.arena').html(`
+        <section class="card panel" style="grid-column:1/-1; text-align:center; padding:36px;">
+          <h2>Selesai! 🎉</h2>
+          <p>Kamu menebak benar <b>${correct}</b> dari <b>${total}</b> gambar.</p>
+          <div class="stats" style="justify-content:center; max-width:680px; margin:20px auto 6px;">
+            <div class="stat"><div class="label">Skor Akhir</div><div class="value">${score}</div></div>
+            <div class="stat"><div class="label">Akurasi</div><div class="value">${rate}%</div></div>
+          </div>
+          <div style="margin-top:18px; display:flex; gap:10px; justify-content:center;">
+            <button class="btn-primary" id="restart">Main Lagi</button>
+            <button class="btn-ghost" id="hard">Mode Sulit</button>
+          </div>
+        </section>
+      `);
+
+      // Fix: Attach event handlers directly to the buttons
+      setTimeout(() => {
+        $('#restart').on('click', function () {
+          console.log("Restarting game");
+          start('normal');
+        });
+
+        $('#hard').on('click', function () {
+          console.log("Starting hard mode");
+          start('hard');
+        });
+      }, 100);
+    }
+
+    function start(mode = 'normal') {
+      console.log("Starting game with mode:", mode);
+
+      // Clear any existing timer
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      // Reset all state variables
+      order = shuffle([...Array(QUIZ.length).keys()]);
+      index = 0;
+      score = 0;
+      correct = 0;
+      revealed = 0;
+      totalHints = 0;
+
+      // Reset UI
+      $score.text('0');
+      $correct.text('0');
+      $timeLeft.text('25s');
+      $timerFill.css({ transform: 'scaleX(1)' });
+      $progressFill.css('width', '0%');
+      $feedback.removeClass('correct wrong').text('');
+
+      MODE_HARD = (mode === 'hard');
+      $('#difficulty-pill').text('Mode: ' + (MODE_HARD ? 'Sulit' : 'Normal'));
+
+      // Restore the original arena content if it was replaced
+      if (!$('.image-wrap').length) {
+        $('.arena').html(`
+          <section class="card">
+            <div class="image-wrap">
+              <img id="photo" alt="Gambar tebakan" src="" />
+              <div class="overlay"></div>
+            </div>
+            <div class="panel">
+              <div class="timer-bar" aria-hidden="true">
+                <div class="timer-fill" id="timer-fill"></div>
+              </div>
+              <div class="hints" id="hints"></div>
+            </div>
+          </section>
+          <section class="card panel">
+            <div class="input-row">
+              <input id="answer" type="text" placeholder="Tebakanmu di sini… (tekan Enter)" autocomplete="off" />
+              <button class="btn-primary" id="submit">Jawab</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="footer">
+              <div class="progress">
+                <div class="fill" id="progress-fill"></div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-ghost" id="hint-btn" title="Buka petunjuk (–10 poin)">Petunjuk</button>
+                <button class="btn-danger" id="skip">Lewati</button>
+              </div>
+            </div>
+            <div class="center" style="opacity:.8; font-size:12px;">Tip: Semakin cepat menjawab & semakin sedikit petunjuk,
+              skor makin tinggi!</div>
+          </section>
+        `);
+
+        // Reattach event handlers to the new elements
+        $('#submit').on('click', checkAnswer);
+        $('#answer').on('keydown', (e) => { if (e.key === 'Enter') checkAnswer(); });
+        $('#skip').on('click', () => { if (timer) clearInterval(timer); failRound(); });
+        $('#hint-btn').on('click', () => { revealHint(); score = Math.max(0, score - 10); $score.text(score); });
+
+        // Reassign jQuery references to the new elements
+        $photo = $('#photo');
+        $hints = $('#hints');
+        $answer = $('#answer');
+        $feedback = $('#feedback');
+        $timerFill = $('#timer-fill');
+        $progressFill = $('#progress-fill');
+      }
+
+      // Start the first round
+      loadRound();
+    }
+
+    // Events utama
+    $(document).ready(function () {
+      $('#submit').on('click', checkAnswer);
+      $('#answer').on('keydown', (e) => { if (e.key === 'Enter') checkAnswer(); });
+      $('#skip').on('click', () => { if (timer) clearInterval(timer); failRound(); });
+      $('#hint-btn').on('click', () => { revealHint(); score = Math.max(0, score - 10); $score.text(score); });
+
+      // Start pertama
+      start('normal');
+    });
+  </script>
+</body>
+
+</html>

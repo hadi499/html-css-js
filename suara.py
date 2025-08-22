@@ -1,12 +1,12 @@
 from gtts import gTTS
 
 # Teks yang mau diucapkan
-teks = "So when they were old enough, she sent them out into the world to seek their fortunes."
+teks = "Excuse me, I'm a bit lost. Could you help me find the National Museum?"
 
 # Bahasa: 'id' untuk Indonesia, 'en' untuk Inggris
 tts = gTTS(text=teks, lang='en')
 
 # Simpan ke file audio
-tts.save("2.mp3")
+tts.save("could.mp3")
 
 print("Selesai! File mama.mp3 sudah dibuat.")

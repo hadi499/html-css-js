@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz 5 Soal – Satu per Satu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      /* slate-900 */
+      --card: #111827ee;
+      /* gray-900 */
+      --acc: #22d3ee;
+      /* cyan-400 */
+      --text: #e5e7eb;
+      /* gray-200 */
+      --muted: #94a3b8;
+      /* slate-400 */
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(1200px 600px at 80% -10%, #1e293b55, transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Segoe UI Emoji";
+    }
+
+    .wrap {
+      width: min(680px, 92vw);
+      background: linear-gradient(180deg, #0b1220, #0b1220) padding-box, linear-gradient(120deg, #22d3ee55, #a78bfa55) border-box;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+
+    header {
+      padding: 20px 22px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header .badge {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #0b3b43;
+      color: #67e8f9;
+      border: 1px solid #164e63;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: .2px;
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #0b1220;
+      border: 1px solid #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--acc), #a78bfa);
+      transition: width .35s ease;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .question {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 16px 0 12px;
+      line-height: 1.35;
+    }
+
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #0b1220;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .2s, transform .02s;
+    }
+
+    .option:hover {
+      border-color: #334155;
+    }
+
+    .option input {
+      margin-top: 2px;
+      accent-color: #22d3ee;
+    }
+
+    .option span {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #1f2937;
+      background: #0b1220;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .02s, background .2s, border-color .2s;
+      font-size: 14px;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #22d3ee, #14b8a6);
+      color: #06222a;
+      border-color: transparent;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn[disabled] {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .helper {
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .result {
+      text-align: center;
+      padding: 36px 12px 18px;
+    }
+
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 800;
+      background:
+        conic-gradient(var(--ok) var(--deg, 0deg), #334155 0);
+      color: #052e2b;
+      position: relative;
+    }
+
+    .score-circle::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      background: #0b1220;
+      border-radius: 50%;
+      border: 1px solid #1f2937;
+    }
+
+    .score-circle span {
+      position: relative;
+      z-index: 1;
+      color: #34d399;
+    }
+
+    .again {
+      margin-top: 10px;
+    }
+
+    footer {
+      padding: 14px 22px 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    a {
+      color: #67e8f9;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">Quiz</div>
+      <h1>Latihan Pengetahuan Umum – 5 Soal</h1>
+    </header>
+
+    <div class="content">
+      <div class="meta">
+        <div id="counter">Soal 1 dari 5</div>
+        <div id="status">Pilih jawaban, lalu klik Lanjut</div>
+      </div>
+      <div class="progress" aria-hidden="true">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <div id="quiz">
+        <!-- Pertanyaan akan dirender lewat JS -->
+      </div>
+
+      <div class="helper" id="helper"></div>
+
+      <div class="actions">
+        <button class="btn" id="prev" disabled>Sebelumnya</button>
+        <button class="btn primary" id="next">Lanjut</button>
+      </div>
+    </div>
+
+    <footer>
+      Dibuat dengan HTML, CSS, dan jQuery. Pertanyaan tampil satu per satu, skor muncul di akhir.
+    </footer>
+  </div>
+
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+  <script>
+    // ====== Data Soal ======
+    const QUESTIONS = [
+      {
+        q: "Ibu kota Indonesia adalah…",
+        options: ["Bandung", "Jakarta", "Surabaya", "Yogyakarta"],
+        correct: 1
+      },
+      {
+        q: "Hasil dari 12 × 8 adalah…",
+        options: ["80", "88", "96", "108"],
+        correct: 2
+      },
+      {
+        q: "Lambang unsur kimia Air adalah…",
+        options: ["O2", "H2O", "CO2", "NaCl"],
+        correct: 1
+      },
+      {
+        q: "Pulau terbesar di Indonesia adalah…",
+        options: ["Jawa", "Sumatra", "Kalimantan", "Sulawesi"],
+        correct: 2
+      },
+      {
+        q: "Bahasa pemrograman untuk memanipulasi DOM di browser adalah…",
+        options: ["Python", "JavaScript", "SQL", "PHP"],
+        correct: 1
+      }
+    ];
+
+    // ====== State ======
+    let idx = 0; // index soal saat ini
+    let score = 0; // total benar
+    let answers = Array(QUESTIONS.length).fill(null); // simpan jawaban user (index opsi)
+
+    // ====== Helper ======
+    const $quiz = $("#quiz");
+    const $counter = $("#counter");
+    const $status = $("#status");
+    const $helper = $("#helper");
+    const $bar = $("#bar");
+    const $btnPrev = $("#prev");
+    const $btnNext = $("#next");
+
+    function renderQuestion(i) {
+      const item = QUESTIONS[i];
+      $quiz.empty();
+
+      const $q = $(`<div class="question"></div>`).text(item.q);
+      const $ul = $('<ul class="options" role="list"></ul>');
+
+      item.options.forEach((opt, j) => {
+        const id = `opt-${i}-${j}`;
+        const $li = $('<label class="option"></label>');
+        const $radio = $(`<input type="radio" name="q${i}" value="${j}" id="${id}" />`);
+        if (answers[i] === j) $radio.prop('checked', true);
+        const $text = $(`<span for="${id}"></span>`).text(opt);
+        $li.append($radio).append($text);
+        const $wrapper = $('<li></li>').append($li);
+        $ul.append($wrapper);
+      });
+
+      $quiz.append($q, $ul);
+
+      $counter.text(`Soal ${i + 1} dari ${QUESTIONS.length}`);
+      $status.text("Pilih jawaban, lalu klik Lanjut");
+      $helper.text("");
+      $btnPrev.prop('disabled', i === 0);
+      $btnNext.text(i === QUESTIONS.length - 1 ? "Selesai" : "Lanjut");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const pct = (idx) / QUESTIONS.length * 100; // progress sebelum soal ini dinilai
+      $bar.css('width', `${pct}%`);
+    }
+
+    function computeScore() {
+      score = answers.reduce((acc, ans, i) => acc + (ans === QUESTIONS[i].correct ? 1 : 0), 0);
+      return score;
+    }
+
+    function showResult() {
+      computeScore();
+      const percent = Math.round(score / QUESTIONS.length * 100);
+      const deg = Math.round(360 * (percent / 100));
+
+      const $res = $(`
+        <div class="result" aria-live="polite">
+          <div class="score-circle" style="--deg:${deg}deg"><span>${percent}%</span></div>
+          <h2 style="margin:4px 0 6px">Skor Anda: ${score} / ${QUESTIONS.length}</h2>
+          <p style="color:var(--muted); margin:0 0 10px">Terima kasih sudah mengerjakan!</p>
+          <div class="again">
+            <button class="btn" id="review">Lihat Kunci Jawaban</button>
+            <button class="btn primary" id="restart">Ulangi Quiz</button>
+          </div>
+        </div>
+      `);
+
+      // Render
+      $(".content .actions").hide();
+      $quiz.empty().append($res);
+      $counter.text("Selesai");
+      $status.text("Skor ditampilkan");
+      $bar.css('width', '100%');
+
+      // Actions
+      $("#restart").on('click', () => {
+        idx = 0; score = 0; answers = Array(QUESTIONS.length).fill(null);
+        $(".content .actions").show();
+        renderQuestion(idx);
+      });
+
+      $("#review").on('click', () => {
+        const $rev = $('<div style="text-align:left"></div>');
+        QUESTIONS.forEach((item, i) => {
+          const your = answers[i];
+          const correct = item.correct;
+          const isRight = your === correct;
+          const icon = isRight ? '✅' : '❌';
+          const yourText = your != null ? item.options[your] : '(belum dijawab)';
+          const corrText = item.options[correct];
+          const block = $(`
+            <div style="border:1px solid #1f2937; border-radius:12px; padding:12px; margin:10px 0; background:#0b1220">
+              <div style="font-weight:700; margin-bottom:6px">${icon} Soal ${i + 1}</div>
+              <div style="margin-bottom:4px">${item.q}</div>
+              <div style="font-size:13px; color:var(--muted)">Jawaban Anda: <strong style="color:${isRight ? 'var(--ok)' : 'var(--danger)'}">${yourText}</strong> · Kunci: <strong>${corrText}</strong></div>
+            </div>
+          `);
+          $rev.append(block);
+        });
+        $quiz.find('.result').append($rev);
+        $("#review").prop('disabled', true);
+      });
+    }
+
+    // ====== Event Handlers ======
+    $(document).on('change', 'input[type=radio]', function () {
+      const val = parseInt($(this).val(), 10);
+      answers[idx] = val;
+      $helper.text("");
+    });
+
+    $btnNext.on('click', function () {
+      if (answers[idx] == null) {
+        $helper.text("Silakan pilih salah satu jawaban terlebih dahulu.");
+        return;
+      }
+      if (idx < QUESTIONS.length - 1) {
+        idx++;
+        renderQuestion(idx);
+      } else {
+        showResult();
+      }
+    });
+
+    $btnPrev.on('click', function () {
+      if (idx > 0) {
+        idx--;
+        renderQuestion(idx);
+      }
+    });
+
+    // ====== Init ======
+    renderQuestion(idx);
+  </script>
+</body>
+
+</html>

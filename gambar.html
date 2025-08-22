@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Tebak Gambar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+    }
+
+    #game {
+      margin: 20px auto;
+      padding: 20px;
+      max-width: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    input {
+      padding: 8px;
+      width: 80%;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game">
+    <h2>Quiz Tebak Gambar</h2>
+    <div id="quiz-container">
+      <img id="quiz-image" src="" alt="Gambar Tebakan">
+      <br>
+      <input type="text" id="answer" placeholder="Tulis jawabanmu...">
+      <br>
+      <button id="submit">Jawab</button>
+      <p id="result"></p>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ = [
+      { img: 'images/cat.jpg', answers: ['kucing', 'cat'], hints: ['Hewan peliharaan populer', 'Mengatakan “meong”', 'Suka tidur di tempat hangat'] },
+      { img: 'images/eiffel.jpg', answers: ['menara eiffel', 'eiffel', 'eiffel tower', 'paris'], hints: ['Landmark terkenal dunia', 'Terletak di Eropa', 'Kota cinta'] },
+      { img: 'images/pizza.jpg', answers: ['pizza', 'piza'], hints: ['Makanan asal Italia', 'Biasanya berbentuk bulat', 'Keju meleleh di atasnya'] },
+      { img: 'images/bike.jpg', answers: ['sepeda', 'bicycle', 'bike'], hints: ['Alat transportasi', 'Digerakkan dengan pedal', 'Punya dua roda'] },
+      { img: 'images/pineaple.jpg', answers: ['nanas', 'pineapple'], hints: ['Buah tropis', 'Kulitnya berduri', 'Sering dipakai di rujak'] },
+      { img: 'images/basket.jpg', answers: ['bola basket', 'basket', 'basketball'], hints: ['Olahraga', 'Dipantulkan', 'Dimasukkan ke ring'] }
+    ];
+
+    let index = 0;
+
+    const imgEl = document.getElementById('quiz-image');
+    const answerEl = document.getElementById('answer');
+    const resultEl = document.getElementById('result');
+    const submitBtn = document.getElementById('submit');
+
+    function loadQuestion() {
+      if (index < QUIZ.length) {
+        imgEl.src = QUIZ[index].img;
+        answerEl.value = '';
+        resultEl.textContent = '';
+      } else {
+        document.getElementById('quiz-container').innerHTML = `
+          <h3>Selamat! Kamu sudah menyelesaikan semua soal 🎉</h3>
+          <button onclick="location.reload()">Main Lagi</button>
+        `;
+      }
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const userAns = answerEl.value.trim().toLowerCase();
+      if (QUIZ[index].answers.includes(userAns)) {
+        resultEl.textContent = '✅ Benar!';
+        index++;
+        setTimeout(loadQuestion, 1000);
+      } else {
+        resultEl.textContent = '❌ Salah, coba lagi!';
+      }
+    });
+
+    loadQuestion();
+  </script>
+</body>
+
+</html>
