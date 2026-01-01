@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lilin Menyala - HTML & CSS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #111;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .title {
+      color: #fff;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px rgba(255, 100, 0, 0.7);
+    }
+
+    .subtitle {
+      color: #ccc;
+      margin-bottom: 40px;
+      font-size: 1.2rem;
+    }
+
+    .candle-container {
+      position: relative;
+      width: 300px;
+      height: 400px;
+      margin: 0 auto;
+    }
+
+    .candle {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 250px;
+      background: linear-gradient(to right, #f0e6d2 0%, #f5f0e6 30%, #f0e6d2 70%, #e8dcc9 100%);
+      border-radius: 30px 30px 10px 10px;
+      box-shadow:
+        inset 0 -10px 20px rgba(0, 0, 0, 0.1),
+        inset 0 10px 20px rgba(255, 255, 255, 0.5),
+        0 5px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Lilin efek meleleh */
+    .candle::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 10px;
+      width: 40px;
+      height: 20px;
+      background: #e8dcc9;
+      border-radius: 50%;
+      box-shadow:
+        0 0 10px rgba(0, 0, 0, 0.1),
+        inset 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .candle::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      width: 20px;
+      height: 15px;
+      background: #e8dcc9;
+      border-radius: 50%;
+      box-shadow:
+        0 0 10px rgba(0, 0, 0, 0.1),
+        inset 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Sumbu lilin */
+    .wick {
+      position: absolute;
+      top: 130px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 20px;
+      background: #333;
+      border-radius: 3px 3px 0 0;
+      z-index: 2;
+    }
+
+    /* Api utama */
+    .flame {
+      position: absolute;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 70px;
+      background: linear-gradient(to top, #ff3300 0%, #ff9900 40%, #ffff00 70%, #ffffff 100%);
+      border-radius: 50% 50% 20% 20%;
+      box-shadow:
+        0 0 40px 20px rgba(255, 100, 0, 0.7),
+        0 0 100px 40px rgba(255, 50, 0, 0.5);
+      animation: flicker 0.3s infinite alternate;
+      z-index: 3;
+    }
+
+    /* Api bagian dalam */
+    .flame-inner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15px;
+      height: 40px;
+      background: linear-gradient(to top, #ffff00 0%, #ffffff 100%);
+      border-radius: 50% 50% 20% 20%;
+      filter: blur(5px);
+      animation: flicker-inner 0.2s infinite alternate;
+    }
+
+    /* Cahaya dari api */
+    .glow {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 150, 0, 0.3) 0%, rgba(255, 100, 0, 0.1) 40%, transparent 70%);
+      border-radius: 50%;
+      z-index: 1;
+      animation: glow-pulse 1.5s infinite alternate;
+    }
+
+    /* Asap */
+    .smoke {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 40px;
+      background: rgba(100, 100, 100, 0.2);
+      border-radius: 50%;
+      filter: blur(10px);
+      opacity: 0;
+      animation: smoke 4s infinite;
+    }
+
+    /* Bayangan lilin */
+    .shadow {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 30px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      filter: blur(10px);
+    }
+
+    /* Kontrol */
+    .controls {
+      margin-top: 40px;
+      color: #fff;
+    }
+
+    button {
+      background: #444;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #666;
+    }
+
+    .info {
+      color: #aaa;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Animasi */
+    @keyframes flicker {
+
+      0%,
+      100% {
+        transform: translateX(-50%) scale(1, 1);
+        border-radius: 50% 50% 20% 20%;
+      }
+
+      25% {
+        transform: translateX(-50%) scale(1.05, 0.95);
+        border-radius: 45% 55% 25% 25%;
+      }
+
+      50% {
+        transform: translateX(-50%) scale(0.95, 1.05);
+        border-radius: 55% 45% 15% 15%;
+      }
+
+      75% {
+        transform: translateX(-50%) scale(1.02, 0.98);
+        border-radius: 50% 50% 20% 20%;
+      }
+    }
+
+    @keyframes flicker-inner {
+
+      0%,
+      100% {
+        transform: translateX(-50%) scale(1, 1);
+      }
+
+      50% {
+        transform: translateX(-50%) scale(1.1, 0.9);
+      }
+    }
+
+    @keyframes glow-pulse {
+
+      0%,
+      100% {
+        opacity: 0.8;
+        transform: translateX(-50%) scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.1);
+      }
+    }
+
+    @keyframes smoke {
+      0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+
+      10% {
+        opacity: 0.3;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-100px) scale(3);
+      }
+    }
+
+    /* Efek mati api */
+    .flame.extinguished {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+      transition: all 1s;
+    }
+
+    /* Responsif */
+    @media (max-width: 600px) {
+      .candle-container {
+        transform: scale(0.8);
+      }
+
+      .title {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+
+    <div class="candle-container">
+      <div class="glow"></div>
+      <div class="candle"></div>
+      <div class="wick"></div>
+      <div class="flame" id="flame">
+        <div class="flame-inner"></div>
+      </div>
+      <div class="smoke"></div>
+      <div class="shadow"></div>
+    </div>
+
+    <div class="controls">
+      <button id="blowButton">Tiup Lilin</button>
+      <button id="relightButton">Nyalakan Kembali</button>
+      <button id="toggleFlicker">Toggle Kedipan Api</button>
+    </div>
+
+    <div class="info">
+      Klik tombol "Tiup Lilin" untuk mematikan api, dan "Nyalakan Kembali" untuk menyalakannya lagi.
+    </div>
+  </div>
+
+  <script>
+    // Interaktivitas sederhana dengan JavaScript
+    const flame = document.getElementById('flame');
+    const blowButton = document.getElementById('blowButton');
+    const relightButton = document.getElementById('relightButton');
+    const toggleFlickerButton = document.getElementById('toggleFlicker');
+
+    let isLit = true;
+    let isFlickering = true;
+
+    blowButton.addEventListener('click', function () {
+      if (isLit) {
+        flame.classList.add('extinguished');
+        blowButton.textContent = 'Lilin Telah Dimatikan';
+        blowButton.disabled = true;
+        relightButton.disabled = false;
+        isLit = false;
+
+        // Tambah asap lebih banyak saat ditiup
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => {
+            createSmokePuff();
+          }, i * 200);
+        }
+      }
+    });
+
+    relightButton.addEventListener('click', function () {
+      if (!isLit) {
+        flame.classList.remove('extinguished');
+        blowButton.textContent = 'Tiup Lilin';
+        blowButton.disabled = false;
+        relightButton.disabled = true;
+        isLit = true;
+      }
+    });
+
+    toggleFlickerButton.addEventListener('click', function () {
+      isFlickering = !isFlickering;
+      if (isFlickering) {
+        flame.style.animation = 'flicker 0.3s infinite alternate';
+        toggleFlickerButton.textContent = 'Matikan Kedipan Api';
+      } else {
+        flame.style.animation = 'none';
+        toggleFlickerButton.textContent = 'Hidupkan Kedipan Api';
+      }
+    });
+
+    // Fungsi untuk membuat kepulan asap tambahan
+    function createSmokePuff() {
+      const smoke = document.createElement('div');
+      smoke.className = 'smoke';
+      smoke.style.left = `${50 + (Math.random() * 20 - 10)}%`;
+      smoke.style.animationDuration = `${2 + Math.random() * 3}s`;
+      document.querySelector('.candle-container').appendChild(smoke);
+
+      // Hapus elemen asap setelah animasi selesai
+      setTimeout(() => {
+        smoke.remove();
+      }, 4000);
+    }
+
+    // Buata asap secara acak saat lilin menyala
+    setInterval(() => {
+      if (isLit && Math.random() > 0.7) {
+        createSmokePuff();
+      }
+    }, 3000);
+  </script>
+</body>
+
+</html>
